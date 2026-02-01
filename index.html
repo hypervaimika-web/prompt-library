@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prompt Library | Strakyo</title>
+  <meta name="description" content="Save and organize your best AI prompts">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 50%, #0a0a0f 100%);
+      min-height: 100vh;
+      color: #e0e0e0;
+      padding: 20px;
+    }
+
+    .back-link {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      color: #888;
+      text-decoration: none;
+      font-size: 14px;
+      transition: color 0.3s;
+      z-index: 100;
+    }
+
+    .back-link:hover {
+      color: #a855f7;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding-top: 40px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .logo {
+      font-size: 48px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #a855f7 0%, #06b6d4 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: #888;
+      font-size: 1rem;
+    }
+
+    /* Stats */
+    .stats {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      margin-bottom: 30px;
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: #a855f7;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* Search & Filter */
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 200px;
+      padding: 12px 16px;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      background: rgba(255,255,255,0.05);
+      color: white;
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    .search-box:focus {
+      outline: none;
+      border-color: #a855f7;
+    }
+
+    .add-btn {
+      background: linear-gradient(135deg, #a855f7 0%, #06b6d4 100%);
+      border: none;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .add-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 20px rgba(168, 85, 247, 0.4);
+    }
+
+    /* Category Tabs */
+    .categories {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .category-tab {
+      padding: 8px 16px;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: #888;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .category-tab:hover {
+      background: rgba(255,255,255,0.1);
+      color: white;
+    }
+
+    .category-tab.active {
+      background: linear-gradient(135deg, #a855f7 0%, #06b6d4 100%);
+      border-color: transparent;
+      color: white;
+    }
+
+    /* Prompts Grid */
+    .prompts-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .prompt-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 20px;
+      transition: all 0.2s;
+    }
+
+    .prompt-card:hover {
+      border-color: rgba(168, 85, 247, 0.3);
+      background: rgba(255,255,255,0.05);
+    }
+
+    .prompt-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .prompt-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: white;
+    }
+
+    .prompt-category {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 12px;
+      background: rgba(168, 85, 247, 0.2);
+      color: #a855f7;
+    }
+
+    .prompt-text {
+      font-size: 14px;
+      color: #aaa;
+      line-height: 1.6;
+      margin-bottom: 16px;
+      white-space: pre-wrap;
+      max-height: 120px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .prompt-text.expanded {
+      max-height: none;
+    }
+
+    .prompt-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .action-btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.05);
+      color: #888;
+    }
+
+    .action-btn:hover {
+      background: rgba(255,255,255,0.1);
+      color: white;
+    }
+
+    .action-btn.copy {
+      background: linear-gradient(135deg, #a855f7 0%, #06b6d4 100%);
+      border: none;
+      color: white;
+    }
+
+    .action-btn.delete:hover {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: #ef4444;
+      color: #ef4444;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.8);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal {
+      background: #1a1a2e;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 20px;
+      padding: 30px;
+      width: 90%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal h2 {
+      font-size: 1.5rem;
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+
+    .form-group input, .form-group textarea, .form-group select {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      background: rgba(255,255,255,0.05);
+      color: white;
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    .form-group textarea {
+      min-height: 150px;
+      resize: vertical;
+    }
+
+    .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+      outline: none;
+      border-color: #a855f7;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    .modal-actions button {
+      flex: 1;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .cancel-btn {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: #888;
+    }
+
+    .cancel-btn:hover {
+      background: rgba(255,255,255,0.1);
+      color: white;
+    }
+
+    .save-btn {
+      background: linear-gradient(135deg, #a855f7 0%, #06b6d4 100%);
+      border: none;
+      color: white;
+    }
+
+    .save-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 20px rgba(168, 85, 247, 0.4);
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #666;
+    }
+
+    .empty-state .icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #22c55e;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.3s;
+      z-index: 1001;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 40px;
+      color: #666;
+      font-size: 14px;
+    }
+
+    footer a {
+      color: #a855f7;
+      text-decoration: none;
+    }
+
+    @media (max-width: 600px) {
+      .stats {
+        gap: 20px;
+      }
+      
+      .stat-value {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="https://hypervaimika-web.github.io/link-hub/" class="back-link">← Back to Strakyo</a>
+  
+  <div class="container">
+    <header class="header">
+      <div class="logo">📝</div>
+      <h1>Prompt Library</h1>
+      <p class="subtitle">Save and organize your best AI prompts</p>
+    </header>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-value" id="totalPrompts">0</div>
+        <div class="stat-label">Prompts</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value" id="totalCategories">0</div>
+        <div class="stat-label">Categories</div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <input type="text" class="search-box" id="searchBox" placeholder="Search prompts...">
+      <button class="add-btn" onclick="openModal()">+ Add Prompt</button>
+    </div>
+
+    <div class="categories" id="categoryTabs">
+      <button class="category-tab active" data-category="all">All</button>
+    </div>
+
+    <div class="prompts-grid" id="promptsGrid">
+      <div class="empty-state">
+        <div class="icon">📝</div>
+        <p>No prompts yet. Add your first one!</p>
+      </div>
+    </div>
+
+    <footer>
+      Built with 💜 by <a href="https://github.com/hypervaimika-web">Mika</a>
+    </footer>
+  </div>
+
+  <!-- Add Modal -->
+  <div class="modal-overlay" id="modal">
+    <div class="modal">
+      <h2 id="modalTitle">Add Prompt</h2>
+      <form id="promptForm" onsubmit="savePrompt(event)">
+        <input type="hidden" id="editId">
+        <div class="form-group">
+          <label>Title</label>
+          <input type="text" id="promptTitle" placeholder="e.g., Code Review Assistant" required>
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <input type="text" id="promptCategory" placeholder="e.g., Coding, Writing, Marketing" required>
+        </div>
+        <div class="form-group">
+          <label>Prompt</label>
+          <textarea id="promptText" placeholder="Enter your prompt here..." required></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="cancel-btn" onclick="closeModal()">Cancel</button>
+          <button type="submit" class="save-btn">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Copied to clipboard!</div>
+
+  <script>
+    // Default prompts for demo
+    const defaultPrompts = [
+      {
+        id: 1,
+        title: "Code Review Assistant",
+        category: "Coding",
+        text: "Review this code for bugs, performance issues, and best practices. Suggest improvements with explanations:\n\n[paste code here]"
+      },
+      {
+        id: 2,
+        title: "Tweet Thread Writer",
+        category: "Writing",
+        text: "Write a viral Twitter thread about [topic]. Make it:\n- Hook in the first tweet\n- 5-7 tweets total\n- Actionable insights\n- End with a strong CTA"
+      },
+      {
+        id: 3,
+        title: "Landing Page Copy",
+        category: "Marketing",
+        text: "Write compelling landing page copy for [product]. Include:\n- Headline that grabs attention\n- 3 key benefits\n- Social proof section\n- Clear CTA"
+      },
+      {
+        id: 4,
+        title: "Bug Fixer",
+        category: "Coding",
+        text: "I'm getting this error:\n\n[paste error]\n\nHere's my code:\n\n[paste code]\n\nExplain what's wrong and provide a fix."
+      },
+      {
+        id: 5,
+        title: "Email Responder",
+        category: "Writing",
+        text: "Write a professional response to this email:\n\n[paste email]\n\nTone: [friendly/formal/casual]\nGoal: [what you want to achieve]"
+      }
+    ];
+
+    // Load prompts from localStorage or use defaults
+    let prompts = JSON.parse(localStorage.getItem('promptLibrary'));
+    if (!prompts || prompts.length === 0) {
+      prompts = defaultPrompts;
+      localStorage.setItem('promptLibrary', JSON.stringify(prompts));
+    }
+
+    let activeCategory = 'all';
+    let searchQuery = '';
+
+    // Render functions
+    function renderPrompts() {
+      const grid = document.getElementById('promptsGrid');
+      
+      let filtered = prompts;
+      
+      // Filter by category
+      if (activeCategory !== 'all') {
+        filtered = filtered.filter(p => p.category.toLowerCase() === activeCategory.toLowerCase());
+      }
+      
+      // Filter by search
+      if (searchQuery) {
+        const q = searchQuery.toLowerCase();
+        filtered = filtered.filter(p => 
+          p.title.toLowerCase().includes(q) || 
+          p.text.toLowerCase().includes(q) ||
+          p.category.toLowerCase().includes(q)
+        );
+      }
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div class="empty-state"><div class="icon">🔍</div><p>No prompts found</p></div>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => `
+        <div class="prompt-card">
+          <div class="prompt-header">
+            <div class="prompt-title">${escapeHtml(p.title)}</div>
+            <div class="prompt-category">${escapeHtml(p.category)}</div>
+          </div>
+          <div class="prompt-text" id="text-${p.id}">${escapeHtml(p.text)}</div>
+          <div class="prompt-actions">
+            <button class="action-btn copy" onclick="copyPrompt(${p.id})">📋 Copy</button>
+            <button class="action-btn" onclick="editPrompt(${p.id})">✏️ Edit</button>
+            <button class="action-btn delete" onclick="deletePrompt(${p.id})">🗑️</button>
+          </div>
+        </div>
+      `).join('');
+
+      updateStats();
+    }
+
+    function renderCategories() {
+      const categories = [...new Set(prompts.map(p => p.category))];
+      const tabs = document.getElementById('categoryTabs');
+      
+      tabs.innerHTML = `
+        <button class="category-tab ${activeCategory === 'all' ? 'active' : ''}" data-category="all" onclick="setCategory('all')">All</button>
+        ${categories.map(c => `
+          <button class="category-tab ${activeCategory === c.toLowerCase() ? 'active' : ''}" data-category="${c.toLowerCase()}" onclick="setCategory('${c.toLowerCase()}')">${escapeHtml(c)}</button>
+        `).join('')}
+      `;
+    }
+
+    function updateStats() {
+      document.getElementById('totalPrompts').textContent = prompts.length;
+      const categories = [...new Set(prompts.map(p => p.category))];
+      document.getElementById('totalCategories').textContent = categories.length;
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // Actions
+    function setCategory(cat) {
+      activeCategory = cat;
+      renderCategories();
+      renderPrompts();
+    }
+
+    function copyPrompt(id) {
+      const prompt = prompts.find(p => p.id === id);
+      if (prompt) {
+        navigator.clipboard.writeText(prompt.text);
+        showToast('Copied to clipboard!');
+      }
+    }
+
+    function editPrompt(id) {
+      const prompt = prompts.find(p => p.id === id);
+      if (prompt) {
+        document.getElementById('editId').value = id;
+        document.getElementById('promptTitle').value = prompt.title;
+        document.getElementById('promptCategory').value = prompt.category;
+        document.getElementById('promptText').value = prompt.text;
+        document.getElementById('modalTitle').textContent = 'Edit Prompt';
+        openModal();
+      }
+    }
+
+    function deletePrompt(id) {
+      if (confirm('Delete this prompt?')) {
+        prompts = prompts.filter(p => p.id !== id);
+        localStorage.setItem('promptLibrary', JSON.stringify(prompts));
+        renderCategories();
+        renderPrompts();
+      }
+    }
+
+    function savePrompt(e) {
+      e.preventDefault();
+      
+      const editId = document.getElementById('editId').value;
+      const title = document.getElementById('promptTitle').value;
+      const category = document.getElementById('promptCategory').value;
+      const text = document.getElementById('promptText').value;
+
+      if (editId) {
+        // Edit existing
+        const prompt = prompts.find(p => p.id === parseInt(editId));
+        if (prompt) {
+          prompt.title = title;
+          prompt.category = category;
+          prompt.text = text;
+        }
+      } else {
+        // Add new
+        const newId = prompts.length > 0 ? Math.max(...prompts.map(p => p.id)) + 1 : 1;
+        prompts.push({ id: newId, title, category, text });
+      }
+
+      localStorage.setItem('promptLibrary', JSON.stringify(prompts));
+      closeModal();
+      renderCategories();
+      renderPrompts();
+      showToast(editId ? 'Prompt updated!' : 'Prompt saved!');
+    }
+
+    // Modal
+    function openModal() {
+      document.getElementById('modal').classList.add('active');
+    }
+
+    function closeModal() {
+      document.getElementById('modal').classList.remove('active');
+      document.getElementById('promptForm').reset();
+      document.getElementById('editId').value = '';
+      document.getElementById('modalTitle').textContent = 'Add Prompt';
+    }
+
+    // Toast
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    // Search
+    document.getElementById('searchBox').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderPrompts();
+    });
+
+    // Close modal on overlay click
+    document.getElementById('modal').addEventListener('click', (e) => {
+      if (e.target.id === 'modal') closeModal();
+    });
+
+    // Initial render
+    renderCategories();
+    renderPrompts();
+  </script>
+</body>
+</html>
